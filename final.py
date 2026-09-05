@@ -1,3 +1,86 @@
+"""
+=====================================================================
+ ALOHA & CSMA NETWORK SIMULATOR
+ Interactive Simulation and Performance Analysis of ALOHA and CSMA
+=====================================================================
+
+WHAT THIS PROJECT DOES
+-----------------------
+This program simulates several devices sharing ONE communication
+channel (like several computers sharing one Wi-Fi frequency, or
+one Ethernet cable). It shows, tick by tick, how devices try to
+send packets, how collisions happen when two devices transmit at
+the same time, and how different "channel access protocols" try
+to avoid or reduce those collisions.
+
+Three protocols are simulated:
+
+1. PURE ALOHA
+   - A device transmits the moment it has a packet ready.
+   - It does NOT check if the channel is free.
+   - If another device is transmitting at an overlapping time,
+     both transmissions are destroyed -> COLLISION.
+   - After a collision, the device waits a random "backoff" time
+     and tries again.
+
+2. SLOTTED ALOHA
+   - Same idea as Pure ALOHA, but time is divided into fixed-size
+     SLOTS. A device may only START a transmission at the
+     beginning of a slot.
+   - This reduces the "danger window" for collisions (in Pure
+     ALOHA a collision can happen if another device starts
+     anywhere within one full packet-time before or after you;
+     in Slotted ALOHA it can only happen if someone else starts
+     in the SAME slot), so Slotted ALOHA usually has fewer
+     collisions than Pure ALOHA.
+
+3. CSMA (Carrier Sense Multiple Access)
+   - Before transmitting, a device "listens" to the channel.
+   - If the channel is IDLE, it transmits.
+   - If the channel is BUSY, it waits (backoff) instead of
+     transmitting blindly.
+   - Collisions can still happen (e.g. two devices sense an idle
+     channel at almost the same instant and both transmit), but
+     they are much rarer than in ALOHA because devices avoid
+     transmitting into an already-busy channel.
+
+KEY TERMS (also explained inline in the code where they are used)
+-------------------------------------------------------------------
+- COLLISION: when two or more devices' transmissions overlap in
+  time on the shared channel, the channel output is garbled and
+  BOTH transmissions are considered failed.
+- BACKOFF: a random waiting time a device pauses for before trying
+  to send a failed/blocked packet again. Randomness prevents two
+  devices that collided from immediately colliding again in lock-step.
+- THROUGHPUT: the fraction of total simulation time during which the
+  channel was successfully carrying data (i.e. useful channel
+  utilisation). Throughput = (successful transmissions * packet
+  duration) / total simulation ticks.
+- COLLISION RATE: Collisions / Total Transmission Attempts.
+- AVERAGE DELAY: average time between "packet became ready to send"
+  and "packet was successfully delivered" (across all successful
+  packets).
+
+HOW THE SIMULATION IS ORGANISED (read this before the code)
+-------------------------------------------------------------------
+The simulation runs as a simple TICK LOOP: `for tick in range(total_ticks)`.
+One "tick" is the smallest unit of simulated time. A packet takes
+several ticks to transmit (packet_duration).
+
+For every tick, every device goes through simple rules such as:
+
+    if channel_is_idle:
+        transmit_packet()
+    else:
+        wait()
+
+The WHOLE simulation is computed first, tick by tick, and stored in
+a list called `history` (one entry per tick). The GUI does NOT
+re-run the simulation while animating — it simply "plays back" the
+already-computed `history`, one tick at a time. This is why
+Play / Pause / Resume / Next Step / Reset are all easy to implement:
+they just move a "playhead" index through the `history` list.
+"""
 import random
 import tkinter as tk
 from tkinter import ttk, messagebox
