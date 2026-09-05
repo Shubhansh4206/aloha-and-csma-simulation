@@ -81,6 +81,7 @@ already-computed `history`, one tick at a time. This is why
 Play / Pause / Resume / Next Step / Reset are all easy to implement:
 they just move a "playhead" index through the `history` list.
 """
+
 import random
 import tkinter as tk
 from tkinter import ttk, messagebox
