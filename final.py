@@ -335,6 +335,7 @@ class App:
         self.step = -1
         self.playing = False
         self.params = None
+        self.final = None
 
         self.make_controls()
         self.make_channel()
@@ -450,10 +451,12 @@ class App:
     def start(self):
         try:
             p = self.get_params()
+            p["protocol"] = self.protocol.get()
+            p["seed"] = random.randint(0, 2**31 - 1)
             sim = Simulator(
-                self.protocol.get(), p["devices"], p["packets"],
+                p["protocol"], p["devices"], p["packets"],
                 p["probability"], p["duration"], p["ticks"],
-                p["bmin"], p["bmax"]
+                p["bmin"], p["bmax"], seed=p["seed"]
             )
             final = sim.run(True)
 
@@ -561,6 +564,8 @@ class App:
     def reset(self):
         self.playing = False
         self.history = []
+        self.params = None
+        self.final = None
         self.step = -1
         self.canvas.delete("all")
         self.log.delete("1.0", "end")
@@ -572,16 +577,32 @@ class App:
         self.advance()
 
     def graphs(self):
+        if not self.params or not self.history:
+            messagebox.showwarning(
+                "Simulation Not Run",
+                "Please click 'Start' to run the simulation first."
+            )
+            return
         try:
-            p = self.params or self.get_params()
-            show_graphs(p)
+            show_graphs(self.params)
         except Exception as e:
             messagebox.showerror("Graph Error", str(e))
 
     def compare(self):
+        if not self.params or not self.history:
+            messagebox.showwarning(
+                "Simulation Not Run",
+                "Please click 'Start' to run the simulation first."
+            )
+            return
         try:
-            p = self.params or self.get_params()
-            results = {name: quick(name, p) for name in PROTOCOLS}
+            p = self.params
+            results = {}
+            for name in PROTOCOLS:
+                if name == p.get("protocol") and self.final is not None:
+                    results[name] = self.final
+                else:
+                    results[name] = quick(name, p)
 
             text = "PROTOCOL COMPARISON\n"
             text += "=" * 65 + "\n"
