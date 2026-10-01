@@ -401,6 +401,31 @@ class App:
         box = ttk.LabelFrame(self.root, text="Channel Visualization")
         box.pack(fill="both", expand=True, padx=8, pady=4)
 
+        legend_frame = ttk.Frame(box)
+        legend_frame.pack(fill="x", padx=8, pady=(4, 2))
+
+        ttk.Label(legend_frame, text="Legend:").pack(side="left", padx=(0, 6))
+
+        legend_items = [
+            ("Idle", "#eeeeee", "black"),
+            ("Backoff", "#f1c40f", "black"),
+            ("Transmitting", "#5dade2", "black"),
+            ("Success / Busy", "#2ecc71", "black"),
+            ("Collision", "#e74c3c", "white"),
+        ]
+
+        for text, bg_color, fg_color in legend_items:
+            lbl = tk.Label(
+                legend_frame,
+                text=text,
+                bg=bg_color,
+                fg=fg_color,
+                padx=6,
+                pady=2,
+                relief="groove"
+            )
+            lbl.pack(side="left", padx=3)
+
         self.canvas = tk.Canvas(box, bg="white", height=270)
         self.canvas.pack(fill="both", expand=True)
 
